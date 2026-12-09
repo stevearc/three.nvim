@@ -116,8 +116,14 @@ local function set_dimensions(layout)
       vim.api.nvim_win_call(info.winid, function()
         view = vim.fn.winsaveview()
       end)
-      pcall(vim.api.nvim_win_set_width, info.winid, info.width)
-      pcall(vim.api.nvim_win_set_height, info.winid, info.height)
+      if vim.fn.has("nvim-0.13") == 1 then
+        pcall(vim.api.nvim_win_resize, info.winid, info.width, info.height, {})
+      else
+        ---@diagnostic disable-next-line: deprecated
+        pcall(vim.api.nvim_win_set_width, info.winid, info.width)
+        ---@diagnostic disable-next-line: deprecated
+        pcall(vim.api.nvim_win_set_height, info.winid, info.height)
+      end
       vim.api.nvim_win_call(info.winid, function()
         vim.fn.winrestview(view)
       end)
